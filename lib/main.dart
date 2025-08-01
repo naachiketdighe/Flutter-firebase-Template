@@ -26,14 +26,18 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'firebase_options.dart';
 import 'auth/auth_services.dart';   // your AuthServices class
 import 'auth/sign_in_page.dart';    // the SignInPage widget
 import 'auth/sign_up_page.dart';
 import 'auth/welcome_page.dart';
+import 'pages/home_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 
@@ -125,36 +129,42 @@ class LoadingScreen extends StatelessWidget {
 // }
 
 // /// A simple home screen after login
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+// class HomePage extends StatelessWidget {
+//   const HomePage({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(
+//         automaticallyImplyLeading: false,
 
-        title: const Text('Welcome Home'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await AuthServices().signOut();
-              // Navigate back to sign-in
-              Navigator.pushReplacementNamed(context, '/welcome');
-            },
-          ),
-        ],
-      ),
-      body: const Center(
-        child: Text(
-          'Hello, Friend! You’re signed in.',
-          style: TextStyle(fontSize: 18),
-        ),
-      ),
-    );
-  }
-}
+//         title: const Text('Welcome Home'),
+//         actions: [
+//           IconButton(
+//             icon: const Icon(Icons.logout),
+//             onPressed: () async {
+//               await AuthServices().signOut();
+//               // Navigate back to sign-in
+//               if (context.mounted) {
+//                 Navigator.pushNamedAndRemoveUntil(
+//                   context,
+//                   '/welcome',
+//                   (route) => false,
+//                 );
+//               }
+//             },
+//           ),
+//         ],
+//       ),
+//       body: const Center(
+//         child: Text(
+//           'Hello, Friend! You’re signed in.',
+//           style: TextStyle(fontSize: 18),
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 
 // class MyApp extends StatelessWidget {

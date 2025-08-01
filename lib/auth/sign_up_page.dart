@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'auth_services.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({Key? key}) : super(key: key);
@@ -16,6 +17,8 @@ class _SignUpPageState extends State<SignUpPage> {
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
+  final _firstNameCtrl= TextEditingController();
+  final _lastNameCtrl = TextEditingController();
   bool _loading = false;
 
   String? _validateEmail(String? v) {
@@ -40,10 +43,21 @@ class _SignUpPageState extends State<SignUpPage> {
     setState(() => _loading = true);
 
     try {
-      await AuthServices().createAccount(
+      final cred = await AuthServices().createAccount(
         email: _emailCtrl.text.trim(),
         password: _passwordCtrl.text,
       );
+      final uid = cred.user!.uid;
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .set({
+        'firstName': _firstNameCtrl.text.trim(),
+        'lastName' : _lastNameCtrl.text.trim(),
+        'email'    : _emailCtrl.text.trim(),
+        'createdAt': FieldValue.serverTimestamp(),
+      });
       Navigator.pushReplacementNamed(context, '/home');
     } on FirebaseAuthException catch (e) {
       final msg = {
@@ -63,6 +77,8 @@ class _SignUpPageState extends State<SignUpPage> {
 
   @override
   void dispose() {
+    _firstNameCtrl.dispose();
+    _lastNameCtrl.dispose();
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmCtrl.dispose();
@@ -80,6 +96,25 @@ class _SignUpPageState extends State<SignUpPage> {
             key: _formKey,
             child: Column(
               children: [
+                // First Name
+              TextFormField(
+                controller: _firstNameCtrl,
+                decoration: const InputDecoration(labelText: 'First Name',prefixIcon: Icon(Icons.email),
+),
+                validator: (v) =>
+                    v != null && v.isNotEmpty ? null : 'Enter first name',
+              ),
+              const SizedBox(height: 16),
+
+              // Last Name
+              TextFormField(
+                controller: _lastNameCtrl,
+                decoration: const InputDecoration(labelText: 'Last Name',prefixIcon: Icon(Icons.verified_user),
+),
+                validator: (v) =>
+                    v != null && v.isNotEmpty ? null : 'Enter last name',
+              ),
+              const SizedBox(height: 16),
                 // Email
                 TextFormField(
                   controller: _emailCtrl,

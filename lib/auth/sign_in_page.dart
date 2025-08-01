@@ -28,7 +28,7 @@ class _SignInPageState extends State<SignInPage> {
         password: _passwordController.text,
       );
       // On success, navigate to home and replace this page
-      Navigator.pushReplacementNamed(context, '/home');
+      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false, );
     } on FirebaseAuthException catch (e) {
       String message;
       switch (e.code) {
